@@ -1,20 +1,22 @@
 import { useEffect, useState, useCallback } from 'react'
-import SearchInput from './components/SearchInput'
-import UserCard from './components/UserCard'
+import { useAuth } from './context/AuthContext'
+import SearchInput from './componentes/Searchinoput'
+import UserCard from './componentes/UserCard'
 import axios from 'axios'
 import ReactModal from 'react-modal'
-import { ToastContainer,} from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+
  
 export default function App() {
+
   const [usuarios, setUsuarios] = useState([])
- 
   const [modalAbierto, setModalAbierto] = useState(false)
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState(null)
- 
   const [filtrados, setFiltrados] = useState([])
- 
+  const [cargando, setCargando] = useState(false)
   const API_URL = 'http://localhost:3001'
+
+  
+  const { logout } = useAuth()
  
   const obtenerUsuarios = async () => {
     try {
@@ -33,18 +35,21 @@ export default function App() {
  
   const filtrarUsuarios = useCallback(
     (query) => {
-      const q = query.trim().toLowerCase()
-      const resultados = usuarios.filter((usuario) =>
-        [
-          usuario.nombre,
-          usuario.apellidos,
-          usuario.intereses,
-          usuario.perfil,
-          usuario.correo,
-        ].some((campo) => String(campo).toLowerCase().includes(q))
-      )
- 
-      setFiltrados(resultados)
+      setCargando(true)
+      setTimeout(() => {
+        const q = query.trim().toLowerCase()
+        const resultados = usuarios.filter((usuario) =>
+          [
+            usuario.nombre,
+            usuario.apellidos,
+            usuario.intereses,
+            usuario.perfil,
+            usuario.correo,
+          ].some((campo) => String(campo).toLowerCase().includes(q))
+        )
+        setFiltrados(resultados)
+        setCargando(false)
+      }, 2000)
     },
     [usuarios]
   )
@@ -52,6 +57,7 @@ export default function App() {
   const abrirModal = (usuario) => {
     setUsuarioSeleccionado(usuario)
     setModalAbierto(true)
+    
   }
  
   const cerrarModal = () => {
@@ -60,26 +66,31 @@ export default function App() {
   }
  
   return (
-    <div className="min-h-screen bg-gray-100 p-4">
+  <div className="min-h-screen p-4 relative" style={{ background: 'linear-gradient(135deg, #FDEFF4 0%, #E0E7FF 100%)' }}>
       <h1 className="text-2xl font-bold mb-4 text-center">
         Buscador interactivo
       </h1>
+  <button className='absolute top-6 right-8 bg-pink-400 text-white px-5 py-2 rounded-full shadow hover:bg-pink-200 hover:text-pink-700 font-semibold transition-colors duration-200 z-50' onClick={logout}>Log Out</button>
       <div className="max-w-md mx-auto mb-6">
         <SearchInput onSearch={filtrarUsuarios} />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {Array.isArray(filtrados) &&
-          filtrados.map((usuario) => (
-            <UserCard
-              onClick={() => abrirModal(usuario)}
-              key={usuario.id}
-              usuario={usuario}
-            />
-          ))}
-      </div>
+      {cargando ? (
+        <div className="flex justify-center items-center h-32">
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-t-green-200 border-b-green-200 border-l-transparent border-r-transparent"></div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {Array.isArray(filtrados) &&
+            filtrados.map((usuario) => (
+              <UserCard
+                onClick={() => abrirModal(usuario)}
+                key={usuario.id}
+                usuario={usuario}
+              />
+            ))}
+        </div>
+      )}
 
-  <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
- 
       <ReactModal
         isOpen={modalAbierto}
         onRequestClose={cerrarModal}
@@ -109,7 +120,7 @@ export default function App() {
             </p>
             <button
               onClick={cerrarModal}
-              className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              className="mt-4 px-4 py-2 bg-green-200 text-[#8E4585] rounded-full hover:bg-green-300 font-semibold transition-colors duration-200"
             >
               Cerrar
             </button>
@@ -119,4 +130,3 @@ export default function App() {
     </div>
   )
 }
-

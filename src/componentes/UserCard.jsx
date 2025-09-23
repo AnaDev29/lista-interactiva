@@ -1,6 +1,6 @@
-export default function UserCard({ usuario}) {
+export default function UserCard({ usuario, onClick }) {
     return (
-        <div className="p-4 bg-white shadow-md rounded hover:scale105 transition-transform duration-300 cursor-pointer text-center">
+        <div onClick={onClick} className="p-4 bg-white shadow-md rounded hover:scale105 transition-transform duration-300 cursor-pointer text-center">
            <img className="w-24 h-24 object-cover rounded-full mx-auto mb-2" src={usuario.foto} alt={usuario.nombre} />
             <h3 className="font-bold mt-2">{usuario.nombre} {usuario.apellidos}</h3>
             <p className="text-gray-600">{usuario.ocupacion}</p>
